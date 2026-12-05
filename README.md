@@ -2,7 +2,7 @@
 
 Aplicativo en **TypeScript** (Node.js) para centralizar la agenda de una maquilladora profesional de bodas.
 
-**Incluye:** calendario por día/semana/mes · duración y tiempos de traslado por servicio · catálogo de servicios, paquetes y extras · botón de WhatsApp · códigos QR · reservas en línea y agenda interna · base de datos SQL (SQLite) · español y pesos colombianos (COP).
+**Incluye:** calendario por día/semana/mes · duración y tiempos de traslado por servicio · catálogo de servicios, paquetes y extras · botón de WhatsApp · códigos QR · reservas en línea y agenda interna · base de datos PostgreSQL · español y pesos colombianos (COP).
 
 ## Cómo ejecutarlo
 
@@ -41,4 +41,10 @@ web/     Interfaz (React + Vite + FullCalendar)
 Pruebas: `npm test` · Tipos: `npm run typecheck`.
 
 ## Base de datos
-SQLite en `server/data/agenda.db` (se crea sola; haz copias de ese archivo). El esquema (`server/src/schema.sql`) usa SQL estándar y es portable a PostgreSQL si más adelante se despliega en la nube.
+PostgreSQL. En tu computador usa **PGlite** (Postgres embebido, se guarda en `server/data/pglite`, sin instalar nada). En producción usa la variable `DATABASE_URL` (Neon u otro Postgres). El esquema está en `server/src/schema.ts` y se crea solo al arrancar.
+
+## Publicar en Vercel
+1. Importa el repositorio en Vercel (ya incluye `vercel.json`).
+2. Conecta una base **Neon** desde *Storage* en el proyecto (crea `DATABASE_URL`).
+3. Añade la variable `ADMIN_PASSWORD` (tu contraseña del panel).
+4. Redespliega. `api/index.js` es la API ya empaquetada: se regenera con `npm run build`; si cambias algo en `server/`, haz el build y súbelo.

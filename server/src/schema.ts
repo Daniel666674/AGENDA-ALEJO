@@ -1,20 +1,20 @@
--- Esquema SQL de la agenda nupcial (SQLite; portable a PostgreSQL).
--- Fechas/horas se guardan como texto local 'YYYY-MM-DD HH:mm' (Colombia no tiene horario de verano).
-
+// Esquema PostgreSQL de la agenda nupcial.
+// Fechas/horas se guardan como texto local 'YYYY-MM-DD HH:mm' (Colombia no tiene horario de verano).
+export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS settings (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS working_hours (
-  weekday INTEGER PRIMARY KEY CHECK (weekday BETWEEN 0 AND 6), -- 0 = domingo
+  weekday INTEGER PRIMARY KEY CHECK (weekday BETWEEN 0 AND 6),
   enabled INTEGER NOT NULL DEFAULT 1,
   open    TEXT NOT NULL DEFAULT '06:00',
   close   TEXT NOT NULL DEFAULT '20:00'
 );
 
 CREATE TABLE IF NOT EXISTS services (
-  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  id           SERIAL PRIMARY KEY,
   name         TEXT NOT NULL,
   description  TEXT NOT NULL DEFAULT '',
   category     TEXT NOT NULL DEFAULT 'Maquillaje',
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS services (
 );
 
 CREATE TABLE IF NOT EXISTS packages (
-  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  id          SERIAL PRIMARY KEY,
   name        TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
   price_cop   INTEGER NOT NULL CHECK (price_cop >= 0),
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS package_services (
 );
 
 CREATE TABLE IF NOT EXISTS extras (
-  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  id        SERIAL PRIMARY KEY,
   name      TEXT NOT NULL,
   price_cop INTEGER NOT NULL CHECK (price_cop >= 0),
   extra_min INTEGER NOT NULL DEFAULT 0 CHECK (extra_min >= 0),
@@ -49,16 +49,16 @@ CREATE TABLE IF NOT EXISTS extras (
 );
 
 CREATE TABLE IF NOT EXISTS clients (
-  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  id         SERIAL PRIMARY KEY,
   name       TEXT NOT NULL,
-  phone      TEXT NOT NULL UNIQUE,   -- solo dígitos, con indicativo (57...)
+  phone      TEXT NOT NULL UNIQUE,
   email      TEXT NOT NULL DEFAULT '',
   notes      TEXT NOT NULL DEFAULT '',
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS appointments (
-  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  id            SERIAL PRIMARY KEY,
   code          TEXT NOT NULL UNIQUE,
   client_id     INTEGER NOT NULL REFERENCES clients(id),
   start_at      TEXT NOT NULL,
@@ -73,12 +73,12 @@ CREATE TABLE IF NOT EXISTS appointments (
   deposit_cop   INTEGER NOT NULL DEFAULT 0,
   notes         TEXT NOT NULL DEFAULT '',
   source        TEXT NOT NULL DEFAULT 'admin' CHECK (source IN ('admin','publica')),
-  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_appt_start ON appointments(start_at);
 
 CREATE TABLE IF NOT EXISTS appointment_items (
-  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  id             SERIAL PRIMARY KEY,
   appointment_id INTEGER NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
   kind           TEXT NOT NULL CHECK (kind IN ('paquete','servicio','extra')),
   ref_id         INTEGER,
@@ -88,8 +88,9 @@ CREATE TABLE IF NOT EXISTS appointment_items (
 );
 
 CREATE TABLE IF NOT EXISTS blocks (
-  id       INTEGER PRIMARY KEY AUTOINCREMENT,
+  id       SERIAL PRIMARY KEY,
   start_at TEXT NOT NULL,
   end_at   TEXT NOT NULL,
   reason   TEXT NOT NULL DEFAULT 'No disponible'
 );
+`;

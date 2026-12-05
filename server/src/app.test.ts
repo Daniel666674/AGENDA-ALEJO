@@ -14,8 +14,8 @@ test("computeSlots respeta horario, duración y ocupados", () => {
 });
 
 async function setup() {
-  const db = openDb(":memory:");
-  seedDemo(db);
+  const db = await openDb(":memory:");
+  await seedDemo(db);
   const app = buildApp(db, "secreto");
   const login = await app.inject({ method: "POST", url: "/api/auth/login", payload: { password: "secreto" } });
   const token = login.json().token as string;
